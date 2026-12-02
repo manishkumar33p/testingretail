@@ -1,0 +1,20 @@
+RETAILPRO – SPARK OWNER REGISTRATION UPDATE
+
+Added:
+- Super Admin creates a pending workspace invitation without collecting/storing an owner password.
+- Owner registration page at /?ownerSetup={workspaceId}.
+- Firebase Email/Password account creation by the owner.
+- Firebase email verification before workspace activation.
+- Atomic Firestore transaction creates users/{uid} owner profile and claims workspace.
+- Firestore rules allow Super Admin to create pending workspaces and restrict owner claim to the verified invited email.
+- Admin screen displays/copies registration link and pending/active status.
+
+Preserved:
+- Existing RetailPro dashboards and module screens.
+- Existing Super Admin users/{uid} profile and current workspace documents.
+- Existing Firebase project configuration.
+
+Not verified:
+- npm ci timed out in the build environment; react-scripts is unavailable here.
+- No live Firebase Rules publish or end-to-end Auth/Firestore test was performed.
+- Employee Auth account provisioning and granular employee permissions remain future work.

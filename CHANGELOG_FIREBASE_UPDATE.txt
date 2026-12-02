@@ -1,0 +1,28 @@
+RETAILPRO FIREBASE UPDATE – 02 DEC 2026
+
+Preserved the existing React app and original module structure.
+
+Changed:
+- Reworked AppContext Firebase session handling to use onAuthStateChanged.
+- Added Firestore realtime listeners for all existing module collections.
+- Added document-level Firestore sync for create/update/delete, avoiding whole-collection destructive rewrites and single-batch 500-write ceiling.
+- Added a deterministic document id for attendance entries that previously had no id.
+- Added settings to Firestore workspace collections and connected Settings screen.
+- Added Super Admin workspace metadata listener.
+- Stripped employee passwords before local cache/Firestore writes.
+- Changed Team screen to save employee profiles without storing/generating passwords.
+- Changed Admin Console to clearly report that secure account provisioning requires a trusted server.
+- Updated Firestore rules example for workspace isolation and read-only user profiles.
+- Resized/compressed attendance selfie before storing in Firestore.
+- Updated Hindi setup guide and README with manual Spark setup and limitations.
+
+Validation:
+- JavaScript/JSX syntax parsed with TypeScript transpiler: PASS.
+- npm install: TIMED OUT in this environment.
+- React production build: NOT RUN (dependencies could not be installed).
+- Live Firebase integration test: NOT RUN (no Firebase project credentials/session access from this environment).
+
+Known incomplete production requirements:
+- Secure automatic Owner/Employee Firebase Auth provisioning needs a trusted backend; not included.
+- Fine-grained employee permissions need implementation and security testing.
+- Attendance photo storage should move to Cloud Storage for scale.

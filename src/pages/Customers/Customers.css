@@ -1,0 +1,2 @@
+/* Customer page shares the common table and modal styles. */
+.inventory-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.inventory-actions .btn{white-space:nowrap}@media(max-width:700px){.page-heading{align-items:flex-start;gap:12px;flex-direction:column}.inventory-actions{width:100%}}

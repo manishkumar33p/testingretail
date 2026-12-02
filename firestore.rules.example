@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profileExists() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isSuperAdmin() { return profileExists() && profile().role == 'superadmin'; }
+    function isWorkspaceMember(workspaceId) {
+      return profileExists()
+        && profile().workspaceId == workspaceId
+        && (profile().role == 'owner' || profile().role == 'employee');
+    }
+    function validOwnerClaim(workspaceId, userId) {
+      let ws = getAfter(/databases/$(database)/documents/workspaces/$(workspaceId)).data;
+      return signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'owner'
+        && request.resource.data.workspaceId == workspaceId
+        && request.resource.data.email == request.auth.token.email
+        && request.auth.token.email_verified == true
+        && ws.ownerUid == userId
+        && ws.ownerEmail == request.auth.token.email
+        && ws.status == 'active';
+    }
+    match /users/{userId} {
+      // Existing users can read only their own profile. Owner signup can create only
+      // its own owner profile, atomically with claiming the matching invited workspace.
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if !exists(/databases/$(database)/documents/users/$(userId))
+        && validOwnerClaim(request.resource.data.workspaceId, userId);
+      allow update, delete: if false;
+    }
+    match /workspaces/{workspaceId} {
+      allow get: if isSuperAdmin() || isWorkspaceMember(workspaceId)
+        || (signedIn() && resource.data.status == 'pending_owner_registration'
+          && resource.data.ownerEmail == request.auth.token.email);
+      allow list: if isSuperAdmin();
+      // Super Admin can create the pending invitation. Owner can only claim it once,
+      // and only in the same atomic transaction that creates their own users/{uid} profile.
+      allow create: if isSuperAdmin()
+        && request.resource.data.status == 'pending_owner_registration'
+        && request.resource.data.ownerEmail is string
+        && request.resource.data.ownerEmail.size() > 4;
+      allow update: if isSuperAdmin() || (
+        signedIn()
+        && resource.data.status == 'pending_owner_registration'
+        && (!resource.data.keys().hasAny(['ownerUid']) || resource.data.ownerUid == null)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.auth.token.email_verified == true
+        && request.resource.data.status == 'active'
+        && request.resource.data.active == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUid', 'status', 'active', 'claimedAt'])
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'owner'
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.workspaceId == workspaceId
+      );
+      allow delete: if isSuperAdmin();
+      match /{collectionName}/{documentId} {
+        allow read, create, update, delete: if isWorkspaceMember(workspaceId);
+      }
+    }
+  }
+}

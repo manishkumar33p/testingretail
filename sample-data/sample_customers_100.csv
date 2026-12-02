@@ -1,0 +1,101 @@
+﻿Customer Name,Phone,Email,Address,City,GSTIN,Opening Balance,Total Purchases
+Demo Customer 001,8700000001,customer001@example.com,"House 1, Demo Market",Delhi,,250,1250
+Demo Customer 002,8700000002,customer002@example.com,"House 2, Demo Market",Ghaziabad,,500,2500
+Demo Customer 003,8700000003,customer003@example.com,"House 3, Demo Market",Greater Noida,,750,3750
+Demo Customer 004,8700000004,customer004@example.com,"House 4, Demo Market",Noida,,1000,5000
+Demo Customer 005,8700000005,customer005@example.com,"House 5, Demo Market",Delhi,,0,6250
+Demo Customer 006,8700000006,customer006@example.com,"House 6, Demo Market",Ghaziabad,,250,7500
+Demo Customer 007,8700000007,customer007@example.com,"House 7, Demo Market",Greater Noida,,500,8750
+Demo Customer 008,8700000008,customer008@example.com,"House 8, Demo Market",Noida,,750,10000
+Demo Customer 009,8700000009,customer009@example.com,"House 9, Demo Market",Delhi,,1000,11250
+Demo Customer 010,8700000010,customer010@example.com,"House 10, Demo Market",Ghaziabad,,0,12500
+Demo Customer 011,8700000011,customer011@example.com,"House 11, Demo Market",Greater Noida,,250,13750
+Demo Customer 012,8700000012,customer012@example.com,"House 12, Demo Market",Noida,,500,0
+Demo Customer 013,8700000013,customer013@example.com,"House 13, Demo Market",Delhi,,750,1250
+Demo Customer 014,8700000014,customer014@example.com,"House 14, Demo Market",Ghaziabad,,1000,2500
+Demo Customer 015,8700000015,customer015@example.com,"House 15, Demo Market",Greater Noida,,0,3750
+Demo Customer 016,8700000016,customer016@example.com,"House 16, Demo Market",Noida,,250,5000
+Demo Customer 017,8700000017,customer017@example.com,"House 17, Demo Market",Delhi,,500,6250
+Demo Customer 018,8700000018,customer018@example.com,"House 18, Demo Market",Ghaziabad,,750,7500
+Demo Customer 019,8700000019,customer019@example.com,"House 19, Demo Market",Greater Noida,,1000,8750
+Demo Customer 020,8700000020,customer020@example.com,"House 20, Demo Market",Noida,,0,10000
+Demo Customer 021,8700000021,customer021@example.com,"House 21, Demo Market",Delhi,,250,11250
+Demo Customer 022,8700000022,customer022@example.com,"House 22, Demo Market",Ghaziabad,,500,12500
+Demo Customer 023,8700000023,customer023@example.com,"House 23, Demo Market",Greater Noida,,750,13750
+Demo Customer 024,8700000024,customer024@example.com,"House 24, Demo Market",Noida,,1000,0
+Demo Customer 025,8700000025,customer025@example.com,"House 25, Demo Market",Delhi,,0,1250
+Demo Customer 026,8700000026,customer026@example.com,"House 26, Demo Market",Ghaziabad,,250,2500
+Demo Customer 027,8700000027,customer027@example.com,"House 27, Demo Market",Greater Noida,,500,3750
+Demo Customer 028,8700000028,customer028@example.com,"House 28, Demo Market",Noida,,750,5000
+Demo Customer 029,8700000029,customer029@example.com,"House 29, Demo Market",Delhi,,1000,6250
+Demo Customer 030,8700000030,customer030@example.com,"House 30, Demo Market",Ghaziabad,,0,7500
+Demo Customer 031,8700000031,customer031@example.com,"House 31, Demo Market",Greater Noida,,250,8750
+Demo Customer 032,8700000032,customer032@example.com,"House 32, Demo Market",Noida,,500,10000
+Demo Customer 033,8700000033,customer033@example.com,"House 33, Demo Market",Delhi,,750,11250
+Demo Customer 034,8700000034,customer034@example.com,"House 34, Demo Market",Ghaziabad,,1000,12500
+Demo Customer 035,8700000035,customer035@example.com,"House 35, Demo Market",Greater Noida,,0,13750
+Demo Customer 036,8700000036,customer036@example.com,"House 36, Demo Market",Noida,,250,0
+Demo Customer 037,8700000037,customer037@example.com,"House 37, Demo Market",Delhi,,500,1250
+Demo Customer 038,8700000038,customer038@example.com,"House 38, Demo Market",Ghaziabad,,750,2500
+Demo Customer 039,8700000039,customer039@example.com,"House 39, Demo Market",Greater Noida,,1000,3750
+Demo Customer 040,8700000040,customer040@example.com,"House 40, Demo Market",Noida,,0,5000
+Demo Customer 041,8700000041,customer041@example.com,"House 41, Demo Market",Delhi,,250,6250
+Demo Customer 042,8700000042,customer042@example.com,"House 42, Demo Market",Ghaziabad,,500,7500
+Demo Customer 043,8700000043,customer043@example.com,"House 43, Demo Market",Greater Noida,,750,8750
+Demo Customer 044,8700000044,customer044@example.com,"House 44, Demo Market",Noida,,1000,10000
+Demo Customer 045,8700000045,customer045@example.com,"House 45, Demo Market",Delhi,,0,11250
+Demo Customer 046,8700000046,customer046@example.com,"House 46, Demo Market",Ghaziabad,,250,12500
+Demo Customer 047,8700000047,customer047@example.com,"House 47, Demo Market",Greater Noida,,500,13750
+Demo Customer 048,8700000048,customer048@example.com,"House 48, Demo Market",Noida,,750,0
+Demo Customer 049,8700000049,customer049@example.com,"House 49, Demo Market",Delhi,,1000,1250
+Demo Customer 050,8700000050,customer050@example.com,"House 50, Demo Market",Ghaziabad,,0,2500
+Demo Customer 051,8700000051,customer051@example.com,"House 51, Demo Market",Greater Noida,,250,3750
+Demo Customer 052,8700000052,customer052@example.com,"House 52, Demo Market",Noida,,500,5000
+Demo Customer 053,8700000053,customer053@example.com,"House 53, Demo Market",Delhi,,750,6250
+Demo Customer 054,8700000054,customer054@example.com,"House 54, Demo Market",Ghaziabad,,1000,7500
+Demo Customer 055,8700000055,customer055@example.com,"House 55, Demo Market",Greater Noida,,0,8750
+Demo Customer 056,8700000056,customer056@example.com,"House 56, Demo Market",Noida,,250,10000
+Demo Customer 057,8700000057,customer057@example.com,"House 57, Demo Market",Delhi,,500,11250
+Demo Customer 058,8700000058,customer058@example.com,"House 58, Demo Market",Ghaziabad,,750,12500
+Demo Customer 059,8700000059,customer059@example.com,"House 59, Demo Market",Greater Noida,,1000,13750
+Demo Customer 060,8700000060,customer060@example.com,"House 60, Demo Market",Noida,,0,0
+Demo Customer 061,8700000061,customer061@example.com,"House 61, Demo Market",Delhi,,250,1250
+Demo Customer 062,8700000062,customer062@example.com,"House 62, Demo Market",Ghaziabad,,500,2500
+Demo Customer 063,8700000063,customer063@example.com,"House 63, Demo Market",Greater Noida,,750,3750
+Demo Customer 064,8700000064,customer064@example.com,"House 64, Demo Market",Noida,,1000,5000
+Demo Customer 065,8700000065,customer065@example.com,"House 65, Demo Market",Delhi,,0,6250
+Demo Customer 066,8700000066,customer066@example.com,"House 66, Demo Market",Ghaziabad,,250,7500
+Demo Customer 067,8700000067,customer067@example.com,"House 67, Demo Market",Greater Noida,,500,8750
+Demo Customer 068,8700000068,customer068@example.com,"House 68, Demo Market",Noida,,750,10000
+Demo Customer 069,8700000069,customer069@example.com,"House 69, Demo Market",Delhi,,1000,11250
+Demo Customer 070,8700000070,customer070@example.com,"House 70, Demo Market",Ghaziabad,,0,12500
+Demo Customer 071,8700000071,customer071@example.com,"House 71, Demo Market",Greater Noida,,250,13750
+Demo Customer 072,8700000072,customer072@example.com,"House 72, Demo Market",Noida,,500,0
+Demo Customer 073,8700000073,customer073@example.com,"House 73, Demo Market",Delhi,,750,1250
+Demo Customer 074,8700000074,customer074@example.com,"House 74, Demo Market",Ghaziabad,,1000,2500
+Demo Customer 075,8700000075,customer075@example.com,"House 75, Demo Market",Greater Noida,,0,3750
+Demo Customer 076,8700000076,customer076@example.com,"House 76, Demo Market",Noida,,250,5000
+Demo Customer 077,8700000077,customer077@example.com,"House 77, Demo Market",Delhi,,500,6250
+Demo Customer 078,8700000078,customer078@example.com,"House 78, Demo Market",Ghaziabad,,750,7500
+Demo Customer 079,8700000079,customer079@example.com,"House 79, Demo Market",Greater Noida,,1000,8750
+Demo Customer 080,8700000080,customer080@example.com,"House 80, Demo Market",Noida,,0,10000
+Demo Customer 081,8700000081,customer081@example.com,"House 81, Demo Market",Delhi,,250,11250
+Demo Customer 082,8700000082,customer082@example.com,"House 82, Demo Market",Ghaziabad,,500,12500
+Demo Customer 083,8700000083,customer083@example.com,"House 83, Demo Market",Greater Noida,,750,13750
+Demo Customer 084,8700000084,customer084@example.com,"House 84, Demo Market",Noida,,1000,0
+Demo Customer 085,8700000085,customer085@example.com,"House 85, Demo Market",Delhi,,0,1250
+Demo Customer 086,8700000086,customer086@example.com,"House 86, Demo Market",Ghaziabad,,250,2500
+Demo Customer 087,8700000087,customer087@example.com,"House 87, Demo Market",Greater Noida,,500,3750
+Demo Customer 088,8700000088,customer088@example.com,"House 88, Demo Market",Noida,,750,5000
+Demo Customer 089,8700000089,customer089@example.com,"House 89, Demo Market",Delhi,,1000,6250
+Demo Customer 090,8700000090,customer090@example.com,"House 90, Demo Market",Ghaziabad,,0,7500
+Demo Customer 091,8700000091,customer091@example.com,"House 91, Demo Market",Greater Noida,,250,8750
+Demo Customer 092,8700000092,customer092@example.com,"House 92, Demo Market",Noida,,500,10000
+Demo Customer 093,8700000093,customer093@example.com,"House 93, Demo Market",Delhi,,750,11250
+Demo Customer 094,8700000094,customer094@example.com,"House 94, Demo Market",Ghaziabad,,1000,12500
+Demo Customer 095,8700000095,customer095@example.com,"House 95, Demo Market",Greater Noida,,0,13750
+Demo Customer 096,8700000096,customer096@example.com,"House 96, Demo Market",Noida,,250,0
+Demo Customer 097,8700000097,customer097@example.com,"House 97, Demo Market",Delhi,,500,1250
+Demo Customer 098,8700000098,customer098@example.com,"House 98, Demo Market",Ghaziabad,,750,2500
+Demo Customer 099,8700000099,customer099@example.com,"House 99, Demo Market",Greater Noida,,1000,3750
+Demo Customer 100,8700000100,customer100@example.com,"House 100, Demo Market",Noida,,0,5000
