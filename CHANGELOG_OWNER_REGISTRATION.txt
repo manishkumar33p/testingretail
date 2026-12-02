@@ -1,20 +1,28 @@
-RETAILPRO – SPARK OWNER REGISTRATION UPDATE
+RETAILPRO – OWNER ACCOUNT PROVISIONING UPDATE
 
 Added:
-- Super Admin creates a pending workspace invitation without collecting/storing an owner password.
-- Owner registration page at /?ownerSetup={workspaceId}.
-- Firebase Email/Password account creation by the owner.
-- Firebase email verification before workspace activation.
-- Atomic Firestore transaction creates users/{uid} owner profile and claims workspace.
-- Firestore rules allow Super Admin to create pending workspaces and restrict owner claim to the verified invited email.
-- Admin screen displays/copies registration link and pending/active status.
+- Firebase Cloud Function `createOwnerWorkspace` in asia-south2.
+- Super Admin role verification on the trusted backend.
+- Firebase Admin SDK creates the Owner Authentication account with a random undisclosed initial password.
+- Firestore transaction creates users/{ownerUid} and an active workspaces/{workspaceId}.
+- Firebase Password Reset email is sent to the Owner so they can set their own password securely.
+- Admin Console no longer asks for a Login ID or shows/copies an Owner Registration URL.
+- Added a resend Password Setup Email action.
+- Removed the old Owner Registration URL route from App.js.
+- Added Firebase Functions deployment configuration for project retail-e714f.
 
 Preserved:
-- Existing RetailPro dashboards and module screens.
-- Existing Super Admin users/{uid} profile and current workspace documents.
-- Existing Firebase project configuration.
+- Existing Firebase Authentication users.
+- Existing users/{uid} and workspaces documents.
+- Existing business modules and workspace data.
+- Existing login and Forgot Password flow.
 
-Not verified:
-- npm ci timed out in the build environment; react-scripts is unavailable here.
-- No live Firebase Rules publish or end-to-end Auth/Firestore test was performed.
-- Employee Auth account provisioning and granular employee permissions remain future work.
+Important:
+- Deploy Cloud Functions with `firebase deploy --only functions` after installing functions dependencies.
+- Do not put Firebase Admin credentials in frontend code.
+- Passwords are never stored in Firestore.
+- Existing pending invitation documents are retained, not deleted or auto-activated.
+- Employee Firebase Auth account provisioning is not yet implemented.
+- Fine-grained employee Firestore permissions remain to be designed and tested.
+- Storage bucket exists but current app is not yet integrated with Cloud Storage.
+- Run npm install and npm run build on Windows, then perform live Auth/Firestore tests.

@@ -1,108 +1,96 @@
-RETAILPRO – FIREBASE DATA SYNC UPDATE
-Firebase Project ID: retail-e714f
-Firestore Region: asia-south2 (as supplied by project owner)
-
-WHAT THIS ZIP NOW DOES
-1. Firebase Email/Password sign-in; Firebase Auth is the source of truth for the logged-in session.
-2. Authenticated owner/employee workspace data is loaded with Firestore real-time listeners.
-3. All app data collections are synced under workspaces/{workspaceId}/...:
-   products, customers, suppliers, orders, attendance, employees, leads, followups,
-   categories, purchases, expenses, returns, offers, barcodes, credits, stores,
-   warranties, batches, notifications, payroll, settings.
-4. Record changes are written as individual Firestore document writes (not a destructive full-collection rewrite or a single 500-write batch).
-5. Employee password fields are stripped before local cache and Firestore persistence. Passwords must be managed by Firebase Authentication.
-6. Forgot Password uses Firebase Authentication email reset.
-7. Settings page now saves to the workspace settings collection.
-8. Platform Admin reads workspace metadata from Firestore. Browser-side creation of Authentication users/workspaces is deliberately blocked until trusted server-side provisioning is installed.
-
-IMPORTANT SECURITY / PLAN LIMITATIONS
-- This ZIP does NOT include Cloud Functions or another trusted provisioning server. On Spark, secure automatic creation of other users' Firebase Auth accounts from the app is not available. Never put Firebase Admin SDK credentials in React/browser code.
-- Until a server-side provisioning service is deployed, create Owner and Employee Auth accounts manually in Firebase Console and create their users/{UID} profiles as described below. The Platform Admin create form will show an explicit server-required message rather than pretending an account was created.
-- Employee records saved from My Team are employee profiles only. For an employee to sign in, create their Firebase Auth account and users/{UID} profile manually. Set employeeId to the employee document id shown in the workspace employees collection so the employee identity matches attendance/assignment records.
-- The current app still needs a separate fine-grained employee permission design and security test before production. Workspace isolation is enforced by rules, but do not assume every module is permission-restricted for employees.
-- Attendance selfie is resized/compressed before it is stored in the Firestore attendance record. For a production system with many photos, move photos to Cloud Storage and keep only the download path in Firestore.
-- The Firebase Web API key in firebase.js is a public client identifier, not a secret. Security must come from Auth and Firestore Rules.
-- Do not publish rules until you confirm that your existing users/{UID} profiles and workspace IDs match. Keep a backup/export of existing data first.
-
-MANUAL SETUP (SPARK COMPATIBLE)
-A. Super Admin
-1. Firebase Console > Authentication > Users: confirm the existing Super Admin account exists.
-2. Copy its UID.
-3. Firestore > users > document ID = that UID.
-4. Fields: role="superadmin", name, email. No workspaceId is required.
-
-B. Create an Owner until server provisioning is deployed
-1. Authentication > Users > Add user: create the owner's email/password and copy UID.
-2. Firestore > workspaces > create a stable document, e.g. shop-noida-01.
-3. Workspace fields: name, businessType, ownerName, ownerEmail, phone, address, active=true, createdAt.
-4. Firestore > users > document ID = Owner UID.
-5. Fields: role="owner", workspaceId="shop-noida-01", name, shopName, email.
-
-C. Create an Employee login until server provisioning is deployed
-1. Owner > My Team: save the employee profile and note its document id (employeeId).
-2. Firebase Console > Authentication > Users > Add user: create the employee email/password; copy UID.
-3. Firestore > users > document ID = Employee UID.
-4. Fields: role="employee", workspaceId=the same owner workspace, employeeId=the employee profile document id, name, email, shopName.
-5. Employee signs in with registered email/password. Employee Code is a display/reference code, not an Authentication login ID.
-
-D. Firestore Rules
-1. Open Firestore Database > Rules.
-2. Review firestore.rules.example in this ZIP.
-3. Confirm existing user profiles and workspace IDs first, then paste and Publish.
-4. Rules allow only authenticated workspace members to access that workspace's module documents. Only Super Admin can list workspace metadata. Client writes to users and workspace root documents are denied.
-
-RUN
-1. Install Node.js LTS.
-2. In project folder: npm install
-3. Run: npm start
-4. Open http://localhost:3000
-
-TEST CHECKLIST
-- Login with the known Super Admin Firebase Auth account.
-- Confirm Super Admin workspace list appears (requires rules above).
-- Login with an Owner Firebase Auth account and confirm its workspace collections load.
-- Add one product/customer/order and inspect Firestore under the matching workspace collection.
-- Reload browser and confirm the record remains.
-- Test another workspace account and confirm it cannot read the first workspace.
-- Test Forgot Password using a registered Firebase Authentication email.
-- Create an Employee profile, then manually provision its Auth account/profile as above and test employee login.
-
-NOT YET VERIFIED
-The ZIP was modified by static code review. npm install timed out in this environment, so a React production build and live Firebase read/write test could not be completed here. Do not treat this package as production-certified until those tests pass in your Windows environment and employee permissions are tightened.
+RETAILPRO – FIREBASE + OWNER ACCOUNT SETUP
+Firebase Project: retail-e714f
+Firestore / Cloud Functions Region: asia-south2
 
 ============================================================
-NEW: SPARK OWNER SELF-REGISTRATION (EMAIL VERIFIED)
+1. नया Owner Creation Flow
 ============================================================
-यह अपडेट Platform Admin को Owner का Password बनाने से रोकता है। Super Admin केवल pending Workspace/Invitation बनाता है। Owner अपने Email पर Firebase Verification Link लेकर अपना Account पूरा करता है।
+अब Super Admin के Platform Admin Dashboard से सीधे Shop और Owner बनाया जाता है।
 
-A. Firestore Rules अपडेट (पहले Backup लें)
-1. Firebase Console > Firestore Database > Rules खोलें।
-2. इस ZIP की firestore.rules.example फाइल का पूरा Rules code देखें।
-3. पहले अपने मौजूदा Super Admin users/{UID} और Workspace IDs की पुष्टि करें।
-4. Rules को Review करके Publish करें। इससे पुराने users/{UID} documents delete या overwrite नहीं होंगे।
-5. ये Rules Super Admin को pending workspace बनाने देते हैं; invited Email वाला signed-in user ही अपना Owner profile और उसी Workspace का claim एक atomic transaction में कर सकता है।
+1. Shop Name, Business Category, Owner Name, Owner Email, Phone और Address भरें।
+2. "Create Owner & Activate Shop" दबाएँ।
+3. Cloud Function `createOwnerWorkspace` केवल authenticated Super Admin को अनुमति देती है।
+4. Firebase Admin SDK Owner का Authentication Account बनाता है।
+5. उसी transaction में users/{ownerUid} Owner Profile और workspaces/{workspaceId} Active Workspace बनते हैं।
+6. App Firebase Password Reset Email भेजता है। Owner उस सुरक्षित Link से अपना Password खुद सेट करता है।
+7. Super Admin उसी Browser में Login रहता है।
+8. नए Owner के लिए Registration URL या Pending Registration claim step नहीं है।
 
-B. Authentication Email Verification
-1. Firebase Console > Authentication > Sign-in method में Email/Password Enabled रखें।
-2. Authentication > Settings > Authorized domains में localhost मौजूद होना चाहिए।
-3. App Hosting पर डालने के बाद अपना वास्तविक domain Authorized domains में जोड़ें।
+Password Firestore या LocalStorage में कभी सेव नहीं होता। Firebase Authentication ही credentials संभालता है।
 
-C. नया Owner बनाने का तरीका
-1. Super Admin से RetailPro Login करें।
-2. Platform Admin > Create New Shop Owner Workspace खोलें।
-3. Shop Name, Business Category, Owner Name, Owner Email, Login ID, Phone और Address भरें। Password यहाँ नहीं भरना है।
-4. Create Shop & Registration Link दबाएँ। इससे Firestore में workspaces/{newWorkspaceId} pending status के साथ बनेगा।
-5. स्क्रीन पर दिखा Registration Link Copy करके उसी Owner को WhatsApp/Email से भेजें। अभी localhost link केवल उसी कंप्यूटर पर खुलेगा; दूसरे व्यक्ति के लिए ऐप को hosting पर deploy करके उसी deployed domain का link भेजें।
-6. Owner link खोले, अपना Password बनाए और Create Account & Send Verification दबाए।
-7. Owner अपने invited Email का Verification Link खोले। Verification के बाद Registration Page पर लौटकर “मैंने Email Verify कर लिया – जाँचें” दबाए।
-8. Verified दिखने पर “Complete Owner Registration” दबाए।
-9. अब Firebase Authentication account, users/{UID} owner profile और workspace ownerUid/status एक transaction में जुड़ेंगे। Owner dashboard खुलेगा।
+============================================================
+2. Cloud Functions Deploy करना – जरूरी
+============================================================
+Firebase Project Blaze Plan पर होना चाहिए।
+Node.js 20 और Firebase CLI की जरूरत है।
 
-D. Security / Limitations
-- Owner Password Firestore या workspace document में सेव नहीं होता; Firebase Authentication संभालता है।
-- Registration के लिए invited Email का verification जरूरी है। Registration link अकेला account activate नहीं कर सकता।
-- यदि Owner Email पहले से Firebase Authentication में registered है, नया account create नहीं होगा; उस स्थिति में existing-account claim flow अलग से चाहिए।
-- यह Spark-compatible client flow है; Firebase Admin SDK/Cloud Functions का विकल्प नहीं है। Super Admin-only workspace creation और verified-email owner claim Firestore Rules से सीमित हैं।
-- Employee Authentication provisioning अभी इस update में शामिल नहीं है। Employee accounts के लिए अगला सुरक्षित invitation flow अलग से बनाना होगा।
-- Current rules employee को अपने workspace के सभी module collections पर read/write देते हैं। Fine-grained employee permissions को production से पहले अलग से लागू करें।
-- ZIP का production build और live Firebase test इस environment में verify नहीं हो पाया क्योंकि npm ci install timeout हुआ। Windows पर npm ci और npm run build चलाएँ, फिर test workspace बनाकर पूरा flow जाँचें।
+Windows CMD / VS Code Terminal में Project Root पर:
+
+npm install
+npm install -g firebase-tools
+firebase login
+firebase use retail-e714f
+cd functions
+npm install
+cd ..
+firebase deploy --only functions
+
+Function Region: asia-south2
+
+पहली Deployment पर Google Cloud APIs enable करने या Billing confirmation की स्क्रीन आ सकती है।
+Deployment सफल होने के बाद Firebase Console > Functions में `createOwnerWorkspace` दिखना चाहिए।
+
+============================================================
+3. Firebase Console Settings
+============================================================
+A. Authentication
+- Authentication > Sign-in method > Email/Password Enabled रखें।
+- Authentication > Settings > Authorized domains में localhost जोड़ें।
+- Deployed website के लिए testingretail.vercel.app या आपका final domain भी जोड़ें।
+- Authentication > Templates > Password reset में Email template देख सकते हैं।
+
+B. Firestore
+- Super Admin के users/{UID} profile में role = "superadmin" होना चाहिए।
+- Super Admin को workspaces collection list करने की अनुमति होनी चाहिए।
+- प्रत्येक user अपने users/{UID} profile को पढ़ सके।
+- Owner अपने workspaces/{workspaceId} document और उस Workspace की subcollections पढ़ सके।
+- Cloud Function Admin SDK से writes करती है; यह client Firestore Rules को bypass करती है।
+- Existing live Rules को बिना backup/compare किए replace या publish न करें।
+
+C. Storage
+- Default bucket Production Mode में बनाया गया है।
+- अभी React app attendance photos को Cloud Storage में upload नहीं करती; फोटो Firestore attendance record में ही जा सकती है।
+- Storage Rules को private ही रखें जब तक Storage integration और access rules test न हो जाएँ।
+
+============================================================
+4. Existing Data Safety
+============================================================
+- Existing Super Admin Auth Account delete नहीं होता।
+- Existing users documents delete या overwrite नहीं होते।
+- Existing workspaces delete या overwrite नहीं होते।
+- पुराने Pending Owner Invitations को delete या auto-activate नहीं किया गया है।
+- नए Workspace IDs unique बनाए जाते हैं।
+- यदि Owner Email पहले से Firebase Authentication या किसी Workspace में है, तो नया duplicate account नहीं बनेगा।
+
+============================================================
+5. अभी की सीमाएँ – स्पष्ट जानकारी
+============================================================
+- Employee Management अभी employee business profile save करता है; Firebase Authentication employee login account अभी automatic नहीं बनाता।
+- Employee account provisioning के लिए अलग secure callable function अभी बाकी है।
+- Firestore subcollection rules अभी workspace members को broad read/write access देती हैं। Employee के module-wise permissions अलग से design और test करने होंगे।
+- Cloud Storage bucket बन चुका है, लेकिन attendance photo migration अभी नहीं हुई है।
+- इस ZIP में source changes की static review की गई है। Windows पर npm install, npm run build, Functions deploy और live Firebase test करना जरूरी है।
+
+============================================================
+6. React App चलाएँ
+============================================================
+Project Root पर:
+
+npm install
+npm start
+
+Production build:
+
+npm run build
+
+App: http://localhost:3000

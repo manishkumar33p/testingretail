@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { readStore, writeStore } from '../services/storage';
-import { auth, db } from '../firebase/firebase';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, sendEmailVerification, reload, getIdToken, deleteUser } from 'firebase/auth';
-import { collection, doc, getDoc, onSnapshot, setDoc, deleteDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { auth, db, functions } from '../firebase/firebase';
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
+import { httpsCallable } from 'firebase/functions';
+import { collection, doc, getDoc, onSnapshot, setDoc, deleteDoc } from 'firebase/firestore';
 
 const AppContext = createContext(null);
 const emptyData = {
@@ -56,7 +57,6 @@ export function AppProvider({ children }) {
   const workspaceDataRef = useRef(freshEmptyData());
   const userRef = useRef(null);
   const writeQueues = useRef({});
-  const provisioningRef = useRef(false);
   userRef.current = user;
 
   useEffect(() => { writeStore('workspaces', workspaces); }, [workspaces]);
@@ -72,17 +72,13 @@ export function AppProvider({ children }) {
   // Firebase Authentication is the source of truth; do not trust a cached browser session.
   useEffect(() => onAuthStateChanged(auth, async firebaseUser => {
     if (!firebaseUser) {
-      if (provisioningRef.current) return;
       setUser(null);
       setFirebaseReady(true);
       return;
     }
-    if (provisioningRef.current) return;
     try {
       const profileSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
-      if (!profileSnap.exists() && provisioningRef.current) return;
       if (!profileSnap.exists()) {
-        if (new URLSearchParams(window.location.search).has('ownerSetup')) return;
         await signOut(auth);
         setUser(null);
         setFirebaseReady(true);
@@ -191,72 +187,52 @@ export function AppProvider({ children }) {
   };
   const logout = async () => { await signOut(auth); setUser(null); };
 
-  // Spark-compatible flow: Super Admin creates a pending workspace invitation only.
-  // The owner creates their own Auth account and claims the workspace after matching the invited email.
+  // Trusted Cloud Function creates the Firebase Auth user and workspace profile.
+  // The browser never receives an Admin SDK credential or the generated temporary password.
   const createWorkspace = async details => {
-    if (userRef.current?.role !== 'superadmin') throw new Error('केवल Super Admin नई Shop बना सकता है।');
+    if (userRef.current?.role !== 'superadmin') {
+      throw new Error('केवल Super Admin नई Shop बना सकता है।');
+    }
     const email = String(details.ownerEmail || '').trim().toLowerCase();
     if (!email) throw new Error('Owner Email जरूरी है।');
-    const base = String(details.name || 'shop').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'shop';
-    const workspaceId = `${base}-${Date.now().toString(36)}`;
-    const workspace = {
-      name: String(details.name || '').trim(), businessType: details.businessType || 'General Retail',
-      ownerName: String(details.ownerName || '').trim(), ownerEmail: email,
-      loginId: String(details.loginId || '').trim(), phone: String(details.phone || '').trim(),
-      address: String(details.address || '').trim(), active: false, status: 'pending_owner_registration',
-      createdAt: serverTimestamp(), createdBy: userRef.current.uid
+    const payload = {
+      name: String(details.name || '').trim(),
+      businessType: String(details.businessType || 'General Retail').trim(),
+      ownerName: String(details.ownerName || '').trim(),
+      ownerEmail: email,
+      phone: String(details.phone || '').trim(),
+      address: String(details.address || '').trim()
     };
-    await setDoc(doc(db, 'workspaces', workspaceId), workspace);
-    return { ...workspace, id: workspaceId, registrationUrl: `${window.location.origin}/?ownerSetup=${encodeURIComponent(workspaceId)}` };
-  };
-
-  const startOwnerRegistration = async ({ workspaceId, email, password }) => {
-    const cleanEmail = String(email || '').trim().toLowerCase();
-    const credential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+    const createOwnerWorkspace = httpsCallable(functions, 'createOwnerWorkspace');
+    const response = await createOwnerWorkspace({ details: payload });
+    const result = response.data || {};
+    let passwordSetupEmailSent = false;
+    let emailWarning = '';
     try {
-      const workspaceSnap = await getDoc(doc(db, 'workspaces', workspaceId));
-      if (!workspaceSnap.exists()) throw new Error('यह Registration Link नहीं मिला।');
-      const workspace = workspaceSnap.data();
-      if (workspace.status !== 'pending_owner_registration' || workspace.ownerUid) throw new Error('यह Shop पहले ही Register हो चुकी है।');
-      if (String(workspace.ownerEmail || '').toLowerCase() !== cleanEmail) throw new Error('यह Email इस Shop के Invitation से मेल नहीं खाता।');
-      const actionCodeSettings = { url: `${window.location.origin}/?ownerSetup=${encodeURIComponent(workspaceId)}`, handleCodeInApp: false };
-      await sendEmailVerification(credential.user, actionCodeSettings);
-      return { ok: true, email: cleanEmail, workspace };
-    } catch (error) {
-      await deleteUser(credential.user).catch(() => {});
-      await signOut(auth).catch(() => {});
-      throw error;
+      await sendPasswordResetEmail(auth, email);
+      passwordSetupEmailSent = true;
+    } catch (emailError) {
+      console.error('Owner password setup email failed:', emailError);
+      emailWarning = 'Owner अकाउंट और Shop बन गए हैं, लेकिन Password Setup Email नहीं भेजा जा सका। नीचे Resend Email दबाएँ।';
     }
+    return {
+      ...(result.workspace || {}),
+      passwordSetupEmailSent,
+      emailWarning
+    };
   };
 
-  const completeOwnerRegistration = async ({ workspaceId, name }) => {
-    const currentUser = auth.currentUser;
-    if (!currentUser) throw new Error('पहले Owner Registration करें और Email Verification Link खोलें।');
-    await reload(currentUser);
-    await getIdToken(currentUser, true);
-    if (!currentUser.emailVerified) throw new Error('पहले अपने Email पर आया Verification Link खोलें।');
-    const cleanEmail = String(currentUser.email || '').trim().toLowerCase();
-    await runTransaction(db, async transaction => {
-      const workspaceRef = doc(db, 'workspaces', workspaceId);
-      const workspaceSnap = await transaction.get(workspaceRef);
-      if (!workspaceSnap.exists()) throw new Error('यह Registration Link सही नहीं है।');
-      const workspace = workspaceSnap.data();
-      if (workspace.status !== 'pending_owner_registration' || workspace.ownerUid) throw new Error('यह Shop पहले ही Register हो चुकी है।');
-      if (String(workspace.ownerEmail || '').toLowerCase() !== cleanEmail) throw new Error('आपका Verified Email इस Shop के Invitation से मेल नहीं खाता।');
-      const profileRef = doc(db, 'users', currentUser.uid);
-      transaction.set(profileRef, {
-        uid: currentUser.uid, role: 'owner', workspaceId, name: String(name || workspace.ownerName || '').trim(),
-        email: cleanEmail, shopName: workspace.name, loginId: workspace.loginId || '', createdAt: serverTimestamp()
-      });
-      transaction.update(workspaceRef, { ownerUid: currentUser.uid, status: 'active', active: true, claimedAt: serverTimestamp() });
-    });
-    const ws = await getDoc(doc(db, 'workspaces', workspaceId));
-    const workspace = ws.data() || {};
-    setUser({ id: currentUser.uid, uid: currentUser.uid, role: 'owner', workspaceId, name: String(name || workspace.ownerName || '').trim(), email: cleanEmail, shopName: workspace.name, loginId: workspace.loginId || '' });
+  const resendOwnerSetup = async email => {
+    if (userRef.current?.role !== 'superadmin') {
+      throw new Error('केवल Super Admin Email दोबारा भेज सकता है।');
+    }
+    const address = String(email || '').trim().toLowerCase();
+    if (!address) throw new Error('Owner Email उपलब्ध नहीं है।');
+    await sendPasswordResetEmail(auth, address);
     return { ok: true };
   };
 
-  const value = useMemo(() => ({ user, login, logout, workspaces, setWorkspaces, createWorkspace, startOwnerRegistration, completeOwnerRegistration,
+  const value = useMemo(() => ({ user, login, logout, workspaces, setWorkspaces, createWorkspace, resendOwnerSetup,
     firebaseReady, ...workspaceData, ...setters }), [user, workspaces, firebaseReady, workspaceData]);
   if (!firebaseReady) return <div style={{ padding: 24, fontFamily: 'Arial' }}>RetailPro Firebase से जुड़ रहा है…</div>;
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
