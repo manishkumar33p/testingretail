@@ -1,0 +1,26 @@
+{
+  "id": "finalretail-pwa",
+  "name": "FinalRetail CRM",
+  "short_name": "FinalRetail",
+  "description": "FinalRetail CRM - Complete Retail Management System",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f7fb",
+  "theme_color": "#155eef",
+  "icons": [
+    {
+      "src": "/icons/logo192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/logo512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
